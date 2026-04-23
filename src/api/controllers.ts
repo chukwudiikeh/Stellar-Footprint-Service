@@ -1,45 +1,42 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { simulateTransaction } from "../services/simulator";
 import { Network } from "../config/stellar";
 import metrics from "../middleware/metrics";
+import { AppError } from "../utils/AppError";
 
-export async function simulate(req: Request, res: Response): Promise<void> {
+export async function simulate(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
   const { xdr, network } = req.body as { xdr?: string; network?: Network };
 
   if (!xdr) {
-    res.status(400).json({ error: "Missing required field: xdr" });
-    return;
+    return next(new AppError(400, "Missing required field: xdr"));
   }
 
-  // Validate network parameter
   if (network && network !== "mainnet" && network !== "testnet") {
-    res
-      .status(400)
-      .json({ error: "Invalid network. Use 'testnet' or 'mainnet'" });
-    return;
+    return next(new AppError(400, "Invalid network. Use 'testnet' or 'mainnet'"));
   }
 
   const net: Network = network === "mainnet" ? "mainnet" : "testnet";
 
-  // Track active simulations
   metrics.incrementActiveSimulations();
 
   try {
     const result = await simulateTransaction(xdr, net, res.locals.abortSignal);
-
-    // Record simulation metrics
     metrics.recordSimulation(net, result.success);
 
-    res.status(result.success ? 200 : 422).json(result);
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Unexpected error";
+    if (!result.success) {
+      res.status(422).json(result);
+      return;
+    }
 
-    // Record failed simulation
+    res.status(200).json(result);
+  } catch (err) {
     metrics.recordSimulation(net, false);
-
-    res.status(500).json({ error: message });
+    next(err);
   } finally {
-    // Decrement active simulations
     metrics.decrementActiveSimulations();
   }
 }

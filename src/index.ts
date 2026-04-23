@@ -7,6 +7,7 @@ import { timeoutMiddleware } from "./middleware/timeout";
 import { ipFilterMiddleware } from "./middleware/ipFilter";
 import { requestLogger } from "./middleware/requestLogger";
 import { bruteForceMiddleware } from "./middleware/bruteForce";
+import { errorHandler } from "./middleware/errorHandler";
 
 dotenv.config();
 
@@ -44,6 +45,9 @@ app.get("/metrics", async (req, res) => {
 
 // API routes
 app.use("/api", routes);
+
+// Centralized error handler — must be last
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.warn(`stellar-footprint-service running on port ${PORT}`);
