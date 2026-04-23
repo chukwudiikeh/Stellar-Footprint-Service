@@ -24,6 +24,12 @@ function createNetworkConfig(): Record<Network, NetworkConfig> {
   };
 }
 
+/**
+ * Returns the network configuration for the given Stellar network.
+ * @param network - The target network (`"testnet"` or `"mainnet"`). Defaults to `"testnet"`.
+ * @returns The {@link NetworkConfig} containing rpcUrl, networkPassphrase, and secretKey.
+ * @throws {Error} If the RPC URL is not configured for the requested network.
+ */
 export function getNetworkConfig(network: Network = "testnet"): NetworkConfig {
   const config = createNetworkConfig()[network];
   if (!config.rpcUrl) {
@@ -41,6 +47,12 @@ interface PoolEntry {
 
 const pool = new Map<Network, PoolEntry>();
 
+/**
+ * Returns a pooled {@link StellarSdk.SorobanRpc.Server} instance for the given network.
+ * Instances are reused for up to `RPC_POOL_TTL_MS` milliseconds before being recreated.
+ * @param network - The target network (`"testnet"` or `"mainnet"`). Defaults to `"testnet"`.
+ * @returns A configured Soroban RPC server instance.
+ */
 export function getRpcServer(
   network: Network = "testnet",
 ): StellarSdk.SorobanRpc.Server {

@@ -53,14 +53,20 @@ async function checkContractExists(
 }
 
 export interface TtlInfo {
+  /** The ledger sequence number until which the entry is live. */
   liveUntilLedger: number;
+  /** Number of ledgers remaining before the entry expires. */
   expiresInLedgers: number;
 }
 
 export interface SimulateResult {
+  /** Whether the simulation succeeded. */
   success: boolean;
+  /** Parsed and optimized footprint entries. */
   footprint?: {
+    /** Ledger entries accessed read-only. */
     readOnly: FootprintEntry[];
+    /** Ledger entries accessed read-write. */
     readWrite: FootprintEntry[];
   };
   /** All unique contract IDs touched by the transaction */
@@ -76,15 +82,20 @@ export interface SimulateResult {
     readOnly: string[];
     readWrite: string[];
   };
+  /** Estimated resource consumption. */
   cost?: {
+    /** CPU instructions consumed. */
     cpuInsns: string;
+    /** Memory bytes consumed. */
     memBytes: string;
   };
   /** Resource fee calculated from simulation cost and network fee parameters */
   resourceFee?: string;
+  /** Human-readable error message when `success` is false. */
   error?: string;
   /** Contract ID that was not found (if error is "Contract not found") */
   contractId?: string;
+  /** Raw Soroban RPC simulation response. */
   raw?: StellarSdk.SorobanRpc.Api.SimulateTransactionResponse;
 }
 
@@ -138,6 +149,14 @@ async function fetchTtlInfo(
   }
 }
 
+/**
+ * Simulates a Soroban transaction against the Stellar RPC and extracts its footprint.
+ * @param xdr - Base64-encoded transaction XDR string.
+ * @param network - Target network (`"testnet"` or `"mainnet"`). Defaults to `"testnet"`.
+ * @param signal - Optional {@link AbortSignal} to cancel the RPC request.
+ * @param ledgerSequence - Optional ledger sequence to simulate against (for historical replay).
+ * @returns A {@link SimulateResult} containing footprint, cost, TTL info, and contract metadata.
+ */
 export async function simulateTransaction(
   xdr: string,
   network: Network = "testnet",
@@ -169,7 +188,8 @@ export async function simulateTransaction(
   if (!response.transactionData) {
     return {
       success: false,
-      error: "Simulation succeeded but transactionData is missing; cannot extract footprint.",
+      error:
+        "Simulation succeeded but transactionData is missing; cannot extract footprint.",
       raw: response,
     };
   }

@@ -4,6 +4,12 @@ import { Network } from "../config/stellar";
 import metrics from "../middleware/metrics";
 import { AppError } from "../utils/AppError";
 
+/**
+ * POST /api/simulate — Simulates a Soroban transaction and returns its footprint.
+ * @param req - Express request containing `xdr` and optional `network` in body.
+ * @param res - Express response.
+ * @param next - Express next function for error handling.
+ */
 export async function simulate(
   req: Request,
   res: Response,
@@ -16,7 +22,9 @@ export async function simulate(
   }
 
   if (network && network !== "mainnet" && network !== "testnet") {
-    return next(new AppError(400, "Invalid network. Use 'testnet' or 'mainnet'"));
+    return next(
+      new AppError(400, "Invalid network. Use 'testnet' or 'mainnet'"),
+    );
   }
 
   const net: Network = network === "mainnet" ? "mainnet" : "testnet";
