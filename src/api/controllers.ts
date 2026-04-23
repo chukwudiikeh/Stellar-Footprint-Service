@@ -3,6 +3,7 @@ import { simulateTransaction } from "../services/simulator";
 import { Network } from "../config/stellar";
 import metrics from "../middleware/metrics";
 import { AppError } from "../utils/AppError";
+import { ERROR_MESSAGES } from "../constants";
 
 /**
  * POST /api/simulate — Simulates a Soroban transaction and returns its footprint.
@@ -18,13 +19,11 @@ export async function simulate(
   const { xdr, network } = req.body as { xdr?: string; network?: Network };
 
   if (!xdr) {
-    return next(new AppError(400, "Missing required field: xdr"));
+    return next(new AppError(400, ERROR_MESSAGES.MISSING_XDR));
   }
 
   if (network && network !== "mainnet" && network !== "testnet") {
-    return next(
-      new AppError(400, "Invalid network. Use 'testnet' or 'mainnet'"),
-    );
+    return next(new AppError(400, ERROR_MESSAGES.INVALID_NETWORK));
   }
 
   const net: Network = network === "mainnet" ? "mainnet" : "testnet";

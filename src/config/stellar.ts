@@ -1,4 +1,5 @@
 import * as StellarSdk from "@stellar/stellar-sdk";
+import { DEFAULT_RPC_URLS, ERROR_MESSAGES } from "../constants";
 
 export type Network = "mainnet" | "testnet";
 
@@ -16,8 +17,7 @@ function createNetworkConfig(): Record<Network, NetworkConfig> {
       secretKey: process.env.MAINNET_SECRET_KEY || "",
     },
     testnet: {
-      rpcUrl:
-        process.env.TESTNET_RPC_URL || "https://soroban-testnet.stellar.org",
+      rpcUrl: process.env.TESTNET_RPC_URL || DEFAULT_RPC_URLS.TESTNET,
       networkPassphrase: StellarSdk.Networks.TESTNET,
       secretKey: process.env.TESTNET_SECRET_KEY || "",
     },
@@ -33,7 +33,7 @@ function createNetworkConfig(): Record<Network, NetworkConfig> {
 export function getNetworkConfig(network: Network = "testnet"): NetworkConfig {
   const config = createNetworkConfig()[network];
   if (!config.rpcUrl) {
-    throw new Error(`RPC URL not configured for network: ${network}`);
+    throw new Error(ERROR_MESSAGES.RPC_NOT_CONFIGURED(network));
   }
   return config;
 }

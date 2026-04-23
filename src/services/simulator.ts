@@ -1,5 +1,6 @@
 import * as StellarSdk from "@stellar/stellar-sdk";
 import { Network, getNetworkConfig, getRpcServer } from "../config/stellar";
+import { ERROR_MESSAGES } from "../constants";
 import {
   parseFootprint,
   extractContracts,
@@ -180,7 +181,7 @@ export async function simulateTransaction(
   if (StellarSdk.SorobanRpc.Api.isSimulationRestore(response)) {
     return {
       success: false,
-      error: "Transaction requires ledger entry restoration before simulation.",
+      error: ERROR_MESSAGES.SIMULATION_RESTORE,
       raw: response,
     };
   }
@@ -188,8 +189,7 @@ export async function simulateTransaction(
   if (!response.transactionData) {
     return {
       success: false,
-      error:
-        "Simulation succeeded but transactionData is missing; cannot extract footprint.",
+      error: ERROR_MESSAGES.MISSING_TRANSACTION_DATA,
       raw: response,
     };
   }
