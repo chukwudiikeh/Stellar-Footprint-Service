@@ -1,1 +1,2 @@
 pnpm exec validate-branch-name
+./node_modules/.bin/commitlint --edit "$1"
