@@ -36,9 +36,17 @@ async function checkContractExists(
   }
 
   try {
-    // Convert contractIdString to LedgerKey for an account
-    const accountId = StellarSdk.xdr.AccountId.fromString(contractIdString);
-    const ledgerKey = StellarSdk.xdr.LedgerKey.account(accountId);
+    // Convert contractIdString to LedgerKey using StrKey
+    const contractId = StellarSdk.StrKey.decodeContract(contractIdString);
+    const ledgerKey = StellarSdk.xdr.LedgerKey.contractData(
+      new StellarSdk.xdr.LedgerKeyContractData({
+        contract: StellarSdk.xdr.ScAddress.scAddressTypeContract(
+          StellarSdk.xdr.Hash.fromXDR(contractId),
+        ),
+        key: StellarSdk.xdr.ScVal.scvLedgerKeyContractInstance(),
+        durability: StellarSdk.xdr.ContractDataDurability.persistent(),
+      }),
+    );
     const response = await server.getLedgerEntries(ledgerKey);
     const exists = response.entries && response.entries.length > 0;
     contractExistenceCache.set(contractIdString, { exists, timestamp: now });
@@ -219,10 +227,6 @@ export async function simulateTransaction(
   // Fetch TTL information
   const ttl = await fetchTtlInfo(server, allXdrEntries);
 
-  // Extract required signers from auth entries
-  const auth = response.transactionData?.build().auth() ?? [];
-  const { requiredSigners, threshold } = extractRequiredSigners(auth);
-
   // Detect SEP-41 token contract type for the first invoked contract
   const contractType =
     contracts.length > 0
@@ -244,8 +248,6 @@ export async function simulateTransaction(
       cpuInsns: response.cost?.cpuInsns ?? "0",
       memBytes: response.cost?.memBytes ?? "0",
     },
-    requiredSigners,
-    threshold,
     raw: response,
   };
 }

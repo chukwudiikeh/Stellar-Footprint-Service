@@ -4,6 +4,8 @@ import { Network } from "../config/stellar";
 import metrics from "../middleware/metrics";
 import { AppError } from "../utils/AppError";
 import { ERROR_MESSAGES } from "../constants";
+import { footprintDiff } from "../services/footprintDiff";
+import { validateXdr, XdrInputType } from "../services/validator";
 
 /**
  * POST /api/simulate — Simulates a Soroban transaction and returns its footprint.
@@ -45,5 +47,58 @@ export async function simulate(
     next(err);
   } finally {
     metrics.decrementActiveSimulations();
+  }
+}
+
+/**
+ * POST /api/footprint/diff — Compares two simulation results and returns added/removed ledger keys.
+ * @param req - Express request containing `before` and `after` simulation results in body.
+ * @param res - Express response.
+ * @param next - Express next function for error handling.
+ */
+export function footprintDiffController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const { before, after } = req.body as {
+    before?: { footprint?: { readOnly: never[]; readWrite: never[] } };
+    after?: { footprint?: { readOnly: never[]; readWrite: never[] } };
+  };
+
+  if (!before || !after) {
+    return next(new AppError(400, "Missing required fields: before, after"));
+  }
+
+  try {
+    const result = footprintDiff(before, after);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * POST /api/validate — Validates XDR without simulating.
+ * @param req - Express request containing `xdr` and optional `type` in body.
+ * @param res - Express response.
+ * @param next - Express next function for error handling.
+ */
+export function validate(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const { xdr, type } = req.body as { xdr?: string; type?: XdrInputType };
+
+  if (!xdr) {
+    return next(new AppError(400, ERROR_MESSAGES.MISSING_XDR));
+  }
+
+  try {
+    const result = validateXdr(xdr, type);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
   }
 }
