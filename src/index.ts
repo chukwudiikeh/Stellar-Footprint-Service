@@ -8,14 +8,19 @@ import { ipFilterMiddleware } from "./middleware/ipFilter";
 import { requestLogger } from "./middleware/requestLogger";
 import { bruteForceMiddleware } from "./middleware/bruteForce";
 import { errorHandler } from "./middleware/errorHandler";
+import { responseTimeMiddleware } from "./middleware/responseTime";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const COMPRESSION_THRESHOLD = parseInt(process.env.COMPRESSION_THRESHOLD || "1024", 10);
+const COMPRESSION_THRESHOLD = parseInt(
+  process.env.COMPRESSION_THRESHOLD || "1024",
+  10,
+);
 
 // Middleware
+app.use(responseTimeMiddleware);
 app.use(compression({ threshold: COMPRESSION_THRESHOLD }));
 app.use(express.json());
 app.use(ipFilterMiddleware);
