@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../utils/AppError";
+import { ResponseEnvelope } from "../types";
 
 export function errorHandler(
   err: unknown,
@@ -8,9 +9,14 @@ export function errorHandler(
   _next: NextFunction,
 ): void {
   if (err instanceof AppError) {
-    res.status(err.statusCode).json({ error: err.message });
+    const body: ResponseEnvelope = {
+      success: false,
+      error: err.message,
+    };
+    res.status(err.statusCode).json(body);
     return;
   }
   const message = err instanceof Error ? err.message : "Unexpected error";
-  res.status(500).json({ error: message });
+  const body: ResponseEnvelope = { success: false, error: message };
+  res.status(500).json(body);
 }

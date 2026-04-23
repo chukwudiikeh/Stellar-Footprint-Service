@@ -32,9 +32,12 @@ app.use(bruteForceMiddleware);
 // Health check endpoint
 app.get("/health", (req, res) => {
   res.status(200).json({
-    status: "healthy",
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
+    success: true,
+    data: {
+      status: "healthy",
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    },
   });
 });
 

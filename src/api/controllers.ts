@@ -6,6 +6,7 @@ import { AppError } from "../utils/AppError";
 import { ERROR_MESSAGES } from "../constants";
 import { footprintDiff } from "../services/footprintDiff";
 import { validateXdr, XdrInputType } from "../services/validator";
+import { ResponseEnvelope } from "../types";
 
 /**
  * POST /api/simulate — Simulates a Soroban transaction and returns its footprint.
@@ -37,11 +38,16 @@ export async function simulate(
     metrics.recordSimulation(net, result.success);
 
     if (!result.success) {
-      res.status(422).json(result);
+      const body: ResponseEnvelope = {
+        success: false,
+        error: result.error ?? "Simulation failed",
+      };
+      res.status(422).json(body);
       return;
     }
 
-    res.status(200).json(result);
+    const body: ResponseEnvelope = { success: true, data: result };
+    res.status(200).json(body);
   } catch (err) {
     metrics.recordSimulation(net, false);
     next(err);
@@ -72,7 +78,8 @@ export function footprintDiffController(
 
   try {
     const result = footprintDiff(before, after);
-    res.status(200).json(result);
+    const body: ResponseEnvelope = { success: true, data: result };
+    res.status(200).json(body);
   } catch (err) {
     next(err);
   }
@@ -97,7 +104,8 @@ export function validate(
 
   try {
     const result = validateXdr(xdr, type);
-    res.status(200).json(result);
+    const body: ResponseEnvelope = { success: true, data: result };
+    res.status(200).json(body);
   } catch (err) {
     next(err);
   }
